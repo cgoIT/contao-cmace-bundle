@@ -5,16 +5,66 @@
 [![](https://img.shields.io/packagist/dt/cgoit/contao-cmace-bundle.svg)](https://packagist.org/packages/cgoit/contao-cmace-bundle)
 [![CI](https://github.com/cgoIT/contao-cmace-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/cgoIT/contao-cmace-bundle/actions/workflows/ci.yml)
 
-This bundle adds some new modules and content elements to display calendar events in the frontend.
+Additional front end module and content element for the [Contao](https://contao.org) calendar.
 
-Currently there are the following modules and content elements:
+## Features
 
-| Name | As Module | As Content Element | Description |
-| ---- |-----------|--------------------| ----------- |
-| Fixed Range | yes       | yes                | Displays Events in a fixed time range. It's also possible to add a short text to the events. Useful for e.g. a weekly report about the last events |
+**Event list (fixed period)** lists the events of one or more calendars between two fixed dates, optionally with an
+introductory text and a sub headline. Useful for example for a weekly report about past events.
 
-## Install
+It is available as a front end module and as a content element.
+
+**News link for events**: calendar events get an additional field to select a related news item.
+
+## Requirements
+
+- PHP 8.2 or higher
+- Contao 4.13 or 5.3+ with the calendar bundle
+- `contao/news-bundle` if you want to use the news link
+
+## Installation
 
 ```bash
 composer require cgoit/contao-cmace-bundle
+```
+
+Then update the database, either in the Contao Manager or on the command line:
+
+```bash
+vendor/bin/contao-console contao:migrate
+```
+
+## Usage
+
+Create a front end module or a content element of the type "Event list (fixed period)" (category "Calendar").
+
+| Setting | Description |
+|---------|-------------|
+| Text | Introduction above the list |
+| Calendars | Calendars to read events from (required) |
+| Show events from / until | The period, including the whole last day (both required) |
+| Headline events listing | Sub headline above the events, only shown if there are events |
+
+The remaining settings (shortened view, featured events, sort order, event reader, limit, pagination, hide running
+events, event template) behave like those of the Contao event list.
+
+## Templates
+
+Override `mod_eventlist_fixedrange` (module) or `ce_eventlist_fixedrange` (content element) in your template
+folder. Besides the variables of the Contao event list, these are available:
+
+| Variable | Content |
+|----------|---------|
+| `$this->text` | Introduction |
+| `$this->entriesHeadline`, `$this->entriesHl` | Sub headline and its tag (`h3` to `h6`) |
+| `$this->rangeStart`, `$this->rangeEnd` | Start and end date of the period (`DateTimeImmutable`) |
+
+The linked news item is not rendered by the bundle. In an event template (`event_*`), `$this->news` holds the ID of
+the news item (`0` if none).
+
+## Development
+
+```bash
+composer install
+vendor/bin/phpunit
 ```
