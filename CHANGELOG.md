@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.0.0](https://github.com/cgoIT/contao-cmace-bundle/compare/v1.4.0...v2.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* Contao 5.3 is no longer supported, 5.7 is the minimum. The templates are now mod_eventlist_fixedrange.html.twig and ce_eventlist_fixedrange.html.twig. Own .html5 overrides do not work with Contao 6.
+* PHP 8.2 and Contao 4.13 are no longer supported.
+
+### Features
+
+* require PHP 8.3 and Contao 5.3 or higher ([6fb2ceb](https://github.com/cgoIT/contao-cmace-bundle/commit/6fb2ceb786ee44a9977023214cc5810fee27e933))
+* support Contao 5.7 and 6, replace the html5 templates with Twig ([d7d7a04](https://github.com/cgoIT/contao-cmace-bundle/commit/d7d7a04f66c9c37af47f867c1e1afab300abe123))
+
+
+### Bug Fixes
+
+* keep content elements of other bundles in the events group ([67f0a54](https://github.com/cgoIT/contao-cmace-bundle/commit/67f0a5436fbfe9078f708b346552ac646b722a7f))
+* open the event reader from the content element in Contao 5 ([a46003f](https://github.com/cgoIT/contao-cmace-bundle/commit/a46003fe35239b9d9675eaed40bfdd39eb145c57))
+
+
+### Miscellaneous Chores
+
+* let composer all run fix-tools ([d81aae2](https://github.com/cgoIT/contao-cmace-bundle/commit/d81aae27e29c02c64881365220d4db4fe1933d06))
+* stop tracking .tool-versions ([17baf8c](https://github.com/cgoIT/contao-cmace-bundle/commit/17baf8cf7952ebd111051637292d082b1c3625c2))
+
 ## [1.4.0](https://github.com/cgoIT/contao-cmace-bundle/compare/v1.3.12...v1.4.0) (2026-08-07)
 
 
