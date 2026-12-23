@@ -15,3 +15,13 @@
 # Mac
 .DS_Store
 
+
+# Claude Code
+/CLAUDE.md
+
+# asdf
+/.tool-versions
+
+# PhpUnit cache and coverage
+/.phpunit.cache/
+/build/

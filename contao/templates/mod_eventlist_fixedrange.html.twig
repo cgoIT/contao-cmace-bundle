@@ -1,0 +1,14 @@
+{% extends '@Contao/block_searchable.html.twig' %}
+
+{% block content %}
+
+    {{ text|default|raw|insert_tag_raw }}
+
+    {% if entriesHeadline|default and eventCount|default %}
+        <{{ entriesHl }}>{{ entriesHeadline|insert_tag_raw }}</{{ entriesHl }}>
+    {% endif %}
+
+    {{ events|default|raw }}
+    {{ pagination|default|raw }}
+
+{% endblock %}
