@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * This file is part of cgoit\contao-cmace-bundle for Contao Open Source CMS.
  *
- * @copyright  Copyright (c) 2026, cgoIT
+ * @copyright  Copyright (c) cgoIT
  * @author     cgoIT <https://cgo-it.de>
  * @license    LGPL-3.0-or-later
  */
@@ -19,9 +19,9 @@ use PHPUnit\Framework\TestCase;
 /**
  * DCA, language files and templates.
  */
-class ContaoResourcesTest extends TestCase
+final class ContaoResourcesTest extends TestCase
 {
-    private const ROOT = __DIR__.'/../contao';
+    private const string ROOT = __DIR__.'/../contao';
 
     protected function setUp(): void
     {
@@ -77,7 +77,7 @@ class ContaoResourcesTest extends TestCase
 
         $this->assertSame('tl_news', $dca['fields']['news']['relation']['table']);
         $this->assertArrayHasKey('title', $dca['fields']);
-        $this->assertStringContainsString('{enclosure_legend},addEnclosure;{news_legend},news', $dca['palettes']['default']);
+        $this->assertStringContainsString('{enclosure_legend},addEnclosure;{news_legend},news', (string) $dca['palettes']['default']);
     }
 
     #[DataProvider('languageFiles')]
@@ -100,6 +100,9 @@ class ContaoResourcesTest extends TestCase
         $this->assertSame($keys['de'], $keys['en']);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
     public static function languageFiles(): iterable
     {
         foreach (glob(self::ROOT.'/languages/de/*.php') as $path) {
@@ -119,6 +122,9 @@ class ContaoResourcesTest extends TestCase
         $this->assertStringNotContainsString('<h4>', $this->render($template, ['eventCount' => 0] + $data));
     }
 
+    /**
+     * @return iterable<array{string}>
+     */
     public static function templates(): iterable
     {
         yield ['elements/ce_eventlist_fixedrange'];
@@ -131,6 +137,9 @@ class ContaoResourcesTest extends TestCase
     private function render(string $template, array $data): string
     {
         $context = new class {
+            /**
+             * @var array<string, mixed>
+             */
             public array $data = [];
 
             public function __get(string $key): mixed
@@ -138,15 +147,12 @@ class ContaoResourcesTest extends TestCase
                 return $this->data[$key] ?? null;
             }
 
-            public function extend(string $name): void
-            {
-            }
-
-            public function block(string $name): void
-            {
-            }
-
-            public function endblock(): void
+            /**
+             * Ignores the template inheritance calls (extend, block, endblock).
+             *
+             * @param array<mixed> $arguments
+             */
+            public function __call(string $name, array $arguments): void
             {
             }
         };
