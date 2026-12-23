@@ -29,10 +29,21 @@ trait ContainerTrait
 
         $container = new Container();
 
-        foreach ($services + ['request_stack' => $requestStack] as $id => $service) {
+        foreach ($services + ['request_stack' => $requestStack, 'contao.routing.page_finder' => $this->pageFinder()] as $id => $service) {
             $container->set($id, $service);
         }
 
         System::setContainer($container);
+    }
+
+    // Contao 6 asks this service for the current page, 5.7 still reads $GLOBALS['objPage']
+    private function pageFinder(): object
+    {
+        return new class {
+            public function getCurrentPage(): object
+            {
+                return (object) ['dateFormat' => 'd.m.Y'];
+            }
+        };
     }
 }

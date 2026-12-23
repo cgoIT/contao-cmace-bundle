@@ -25,7 +25,11 @@ jobs:
             matrix:
                 php: [ 8.3, 8.4, 8.5 ]
                 # Latest release of each branch
-                contao: [ '5.3.*', '5.7.*' ]
+                contao: [ '5.7.*', '6.0.*' ]
+                exclude:
+                    # Contao 6 requires PHP 8.4
+                    -   php: 8.3
+                        contao: '6.0.*'
         steps:
             -   name: Setup PHP
                 uses: shivammathur/setup-php@v2

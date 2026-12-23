@@ -12,9 +12,15 @@ declare(strict_types=1);
 
 namespace Cgoit\CmaceBundle\Tests;
 
+use Contao\CoreBundle\String\HtmlAttributes;
 use Contao\System;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Twig\Environment;
+use Twig\Loader\FilesystemLoader;
+use Twig\Runtime\EscaperRuntime;
+use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 /**
  * DCA, language files and templates.
@@ -113,10 +119,21 @@ final class ContaoResourcesTest extends TestCase
     #[DataProvider('templates')]
     public function testTemplate(string $template): void
     {
-        $data = ['text' => '<p>Intro</p>', 'entriesHl' => 'h4', 'entriesHeadline' => 'Events', 'eventCount' => 1, 'events' => '<div>event</div>', 'pagination' => 'PAGES'];
+        $data = [
+            'class' => 'mod_list',
+            'cssID' => ' id="report"',
+            'headline' => 'Report',
+            'hl' => 'h2',
+            'text' => '<p>Intro</p>',
+            'entriesHl' => 'h4',
+            'entriesHeadline' => 'Events',
+            'eventCount' => 1,
+            'events' => '<div>event</div>',
+            'pagination' => 'PAGES',
+        ];
 
         $html = $this->render($template, $data);
-        $this->assertMatchesRegularExpression('#<p>Intro</p>.*<h4>Events</h4>.*<div>event</div>.*PAGES#s', $html);
+        $this->assertMatchesRegularExpression('#<div id="report" class="mod_list block">\s*<h2>Report</h2>\s*<p>Intro</p>\s*<h4>Events</h4>\s*<div>event</div>\s*PAGES\s*</div>#', $html);
 
         // No sub headline without events
         $this->assertStringNotContainsString('<h4>', $this->render($template, ['eventCount' => 0] + $data));
@@ -132,36 +149,17 @@ final class ContaoResourcesTest extends TestCase
     }
 
     /**
+     * Plain Twig with stand-ins for the two Contao helpers the templates use.
+     *
      * @param array<string, mixed> $data
      */
     private function render(string $template, array $data): string
     {
-        $context = new class {
-            /**
-             * @var array<string, mixed>
-             */
-            public array $data = [];
+        $twig = new Environment(new FilesystemLoader(self::ROOT.'/templates'));
+        $twig->getRuntime(EscaperRuntime::class)->addSafeClass(HtmlAttributes::class, ['html']);
+        $twig->addFunction(new TwigFunction('attrs', static fn ($attributes = null) => new HtmlAttributes($attributes), ['is_safe' => ['html']]));
+        $twig->addFilter(new TwigFilter('insert_tag_raw', static fn (string $value) => $value, ['is_safe' => ['html']]));
 
-            public function __get(string $key): mixed
-            {
-                return $this->data[$key] ?? null;
-            }
-
-            /**
-             * Ignores the template inheritance calls (extend, block, endblock).
-             *
-             * @param array<mixed> $arguments
-             */
-            public function __call(string $name, array $arguments): void
-            {
-            }
-        };
-
-        $context->data = $data;
-
-        ob_start();
-        (fn (string $file) => include $file)->call($context, self::ROOT."/templates/$template.html5");
-
-        return ob_get_clean();
+        return $twig->render("$template.html.twig", $data);
     }
 }

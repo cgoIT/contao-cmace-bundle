@@ -18,8 +18,7 @@ It is available as a front end module and as a content element.
 
 ## Requirements
 
-- PHP 8.3, 8.4 or 8.5
-- Contao 5.3 or higher (tested with 5.3 and 5.7)
+- Contao 5.7 (PHP 8.3 to 8.5) or Contao 6.0 (PHP 8.4 or 8.5)
 
 The Contao calendar and news bundles are installed as dependencies. For Contao 4.13 use version 1.x of this bundle.
 
@@ -51,14 +50,22 @@ events, event template) behave like those of the Contao event list.
 
 ## Templates
 
-Override `mod_eventlist_fixedrange` (module) or `ce_eventlist_fixedrange` (content element) in your template
-folder. Besides the variables of the Contao event list, these are available:
+The templates are Twig templates: `mod_eventlist_fixedrange.html.twig` (module) and
+`ce_eventlist_fixedrange.html.twig` (content element). Override them in your template folder. These variables are
+available:
 
 | Variable | Content |
 |----------|---------|
-| `$this->text` | Introduction |
-| `$this->entriesHeadline`, `$this->entriesHl` | Sub headline and its tag (`h3` to `h6`) |
-| `$this->rangeStart`, `$this->rangeEnd` | Start and end date of the period (`DateTimeImmutable`) |
+| `headline`, `hl` | Headline of the module or element and its tag |
+| `text` | Introduction |
+| `entriesHeadline`, `entriesHl` | Sub headline and its tag (`h3` to `h6`) |
+| `events`, `eventCount`, `pagination` | The rendered events, their number and the pagination |
+| `rangeStart`, `rangeEnd` | Start and end date of the period (`DateTimeImmutable`) |
+
+### Upgrading from 1.x
+
+The `.html5` templates were replaced by Twig templates. Your own `.html5` overrides still work with Contao 5.7, but
+Contao 6 no longer supports them, so port them to Twig.
 
 The linked news item is not rendered by the bundle. In an event template (`event_*`), `$this->news` holds the ID of
 the news item (`0` if none).

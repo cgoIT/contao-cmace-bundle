@@ -12,22 +12,19 @@ declare(strict_types=1);
 
 namespace Cgoit\CmaceBundle\EventListener\DataContainer;
 
-use Contao\Backend;
 use Contao\BackendUser;
 use Contao\CalendarBundle\Security\ContaoCalendarPermissions;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
-use Contao\System;
+use Doctrine\DBAL\Connection;
+use Symfony\Bundle\SecurityBundle\Security;
 
 #[AsCallback(table: 'tl_content', target: 'fields.cal_calendar.options')]
-class ContentCalendarOptionsListener extends Backend
+class ContentCalendarOptionsListener
 {
-    /**
-     * Import the back end user object.
-     */
-    public function __construct()
-    {
-        parent::__construct();
-        $this->import(BackendUser::class, 'User');
+    public function __construct(
+        private readonly Connection $db,
+        private readonly Security $security,
+    ) {
     }
 
     /**
@@ -35,20 +32,16 @@ class ContentCalendarOptionsListener extends Backend
      */
     public function __invoke(): array
     {
-        if (!$this->User->isAdmin && !\is_array($this->User->calendars)) {
+        $user = $this->security->getUser();
+
+        if (!$user instanceof BackendUser || (!$user->isAdmin && !\is_array($user->calendars))) {
             return [];
         }
 
-        $arrCalendars = [];
-        $objCalendars = $this->Database->execute('SELECT id, title FROM tl_calendar ORDER BY title');
-        $security = System::getContainer()->get('security.helper');
-
-        while ($objCalendars->next()) {
-            if ($security->isGranted(ContaoCalendarPermissions::USER_CAN_EDIT_CALENDAR, $objCalendars->id)) {
-                $arrCalendars[$objCalendars->id] = $objCalendars->title;
-            }
-        }
-
-        return $arrCalendars;
+        return array_filter(
+            $this->db->fetchAllKeyValue('SELECT id, title FROM tl_calendar ORDER BY title'),
+            fn ($id): bool => $this->security->isGranted(ContaoCalendarPermissions::USER_CAN_EDIT_CALENDAR, $id),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 }

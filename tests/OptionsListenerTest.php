@@ -14,15 +14,14 @@ namespace Cgoit\CmaceBundle\Tests;
 
 use Cgoit\CmaceBundle\EventListener\DataContainer\ContentCalendarOptionsListener;
 use Cgoit\CmaceBundle\EventListener\DataContainer\ReaderModuleOptionsListener;
-use Contao\System;
+use Contao\BackendUser;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Result;
 use PHPUnit\Framework\TestCase;
+use Symfony\Bundle\SecurityBundle\Security;
 
 final class OptionsListenerTest extends TestCase
 {
-    use ContainerTrait;
-
     public function testReaderModulesAreGroupedByTheme(): void
     {
         $result = $this->createMock(Result::class);
@@ -68,49 +67,28 @@ final class OptionsListenerTest extends TestCase
      */
     private function calendarOptions(bool $isAdmin, array|null $calendars): array
     {
-        $this->setContainer([
-            'security.helper' => new class {
-                public function isGranted(string $attribute, mixed $id): bool
-                {
-                    return 2 === $id;
-                }
-            },
-        ]);
+        $user = $this->createMock(BackendUser::class);
+        $user
+            ->method('__get')
+            ->willReturnMap([['isAdmin', $isAdmin], ['calendars', $calendars]])
+        ;
 
-        // The constructor needs a booted Contao back end.
-        $listener = (new \ReflectionClass(ContentCalendarOptionsListener::class))->newInstanceWithoutConstructor();
-        $user = (object) ['isAdmin' => $isAdmin, 'calendars' => $calendars];
+        $security = $this->createMock(Security::class);
+        $security
+            ->method('getUser')
+            ->willReturn($user)
+        ;
+        $security
+            ->method('isGranted')
+            ->willReturnCallback(static fn (string $attribute, mixed $id): bool => 2 === $id)
+        ;
 
-        $database = new class {
-            public function execute(string $query): object
-            {
-                return new class {
-                    public int $id = 0;
+        $db = $this->createMock(Connection::class);
+        $db
+            ->method('fetchAllKeyValue')
+            ->willReturn([1 => 'Board', 2 => 'Club'])
+        ;
 
-                    public string $title = '';
-
-                    /**
-                     * @var list<array{int, string}>
-                     */
-                    private array $rows = [[1, 'Board'], [2, 'Club']];
-
-                    public function next(): bool
-                    {
-                        if (!$row = array_shift($this->rows)) {
-                            return false;
-                        }
-
-                        [$this->id, $this->title] = $row;
-
-                        return true;
-                    }
-                };
-            }
-        };
-
-        // Same storage as System::import() uses.
-        (new \ReflectionProperty(System::class, 'arrObjects'))->setValue($listener, ['User' => $user, 'Database' => $database]);
-
-        return $listener();
+        return (new ContentCalendarOptionsListener($db, $security))();
     }
 }
