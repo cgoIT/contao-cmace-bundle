@@ -5,7 +5,7 @@ declare(strict_types=1);
 /*
  * This file is part of cgoit\contao-cmace-bundle for Contao Open Source CMS.
  *
- * @copyright  Copyright (c) 2026, cgoIT
+ * @copyright  Copyright (c) cgoIT
  * @author     cgoIT <https://cgo-it.de>
  * @license    LGPL-3.0-or-later
  */
@@ -16,8 +16,10 @@ use Cgoit\CmaceBundle\Controller\ContentElement\CEEventlistFixedRange;
 use Cgoit\CmaceBundle\Controller\Module\ModuleEventlistFixedRange;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 
-class EventlistFixedRangeTest extends TestCase
+final class EventlistFixedRangeTest extends TestCase
 {
     use ContainerTrait;
 
@@ -41,6 +43,9 @@ class EventlistFixedRangeTest extends TestCase
         unset($GLOBALS['objPage']);
     }
 
+    /**
+     * @return iterable<string, array{class-string, string}>
+     */
     public static function variants(): iterable
     {
         yield 'module' => [ModuleEventlistFixedRange::class, 'cmaceText'];
@@ -73,7 +78,7 @@ class EventlistFixedRangeTest extends TestCase
         $this->assertSame('01.03.2026', $template->rangeStart->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('d.m.Y'));
         $this->assertSame('31.03.2026', $template->rangeEnd->setTimezone(new \DateTimeZone('Europe/Berlin'))->format('d.m.Y'));
         $this->assertSame(0, $template->eventCount);
-        $this->assertStringContainsString('<div class="empty">nothing</div>', $template->events);
+        $this->assertStringContainsString('<div class="empty">nothing</div>', (string) $template->events);
     }
 
     #[DataProvider('variants')]
@@ -117,6 +122,46 @@ class EventlistFixedRangeTest extends TestCase
         $this->assertSame('', $element->generate());
     }
 
+    public function testContentElementShowsTheReaderForASelectedEvent(): void
+    {
+        $request = new Request();
+        $request->attributes->set('auto_item', 'summer-party');
+
+        $requestStack = new RequestStack();
+        $requestStack->push($request);
+
+        $this->setContainer(['contao.routing.scope_matcher' => $this->frontendScope(), 'request_stack' => $requestStack]);
+
+        $element = new class extends CEEventlistFixedRange {
+            public function __construct()
+            {
+            }
+
+            /**
+             * @param array<mixed> $arrPreloadedContentElements
+             */
+            public static function getFrontendModule($intId, $strColumn = 'main', array $arrPreloadedContentElements = [])
+            {
+                return 'reader '.$intId;
+            }
+
+            /**
+             * @param array<mixed> $arrCalendars
+             *
+             * @return array<mixed>
+             */
+            protected function sortOutProtected($arrCalendars)
+            {
+                return $arrCalendars;
+            }
+        };
+
+        $element->cal_calendar = [1];
+        $element->cal_readerModule = 5;
+
+        $this->assertSame('reader 5', $element->generate());
+    }
+
     private function frontendScope(): object
     {
         return new class {
@@ -134,12 +179,20 @@ class EventlistFixedRangeTest extends TestCase
     {
         $double = match ($class) {
             ModuleEventlistFixedRange::class => new class extends ModuleEventlistFixedRange {
+                /**
+                 * @var array<mixed>
+                 */
                 public array $query = [];
 
                 public function __construct()
                 {
                 }
 
+                /**
+                 * @param array<mixed> $arrCalendars
+                 *
+                 * @return array<mixed>
+                 */
                 protected function getAllEvents($arrCalendars, $intStart, $intEnd, $blnFeatured = null)
                 {
                     $this->query = [$arrCalendars, $intStart, $intEnd, $blnFeatured];
@@ -147,13 +200,21 @@ class EventlistFixedRangeTest extends TestCase
                     return [];
                 }
             },
-            CEEventlistFixedRange::class => new class extends CEEventlistFixedRange {
+            default => new class extends CEEventlistFixedRange {
+                /**
+                 * @var array<mixed>
+                 */
                 public array $query = [];
 
                 public function __construct()
                 {
                 }
 
+                /**
+                 * @param array<mixed> $arrCalendars
+                 *
+                 * @return array<mixed>
+                 */
                 protected function getAllEvents($arrCalendars, $intStart, $intEnd, $blnFeatured = null)
                 {
                     $this->query = [$arrCalendars, $intStart, $intEnd, $blnFeatured];
