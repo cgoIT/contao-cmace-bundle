@@ -21,3 +21,7 @@
 
 # asdf
 /.tool-versions
+
+# PhpUnit cache and coverage
+/.phpunit.cache/
+/build/

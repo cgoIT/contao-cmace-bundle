@@ -1,4 +1,4 @@
-# Contao 4 and 5 Calendar Modules and Content Elements (CMACE) Bundle
+# Contao 5 Calendar Modules and Content Elements (CMACE) Bundle
 
 [![](https://img.shields.io/packagist/v/cgoit/contao-cmace-bundle.svg)](https://packagist.org/packages/cgoit/contao-cmace-bundle)
 ![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FcgoIT%2Fcontao-cmace-bundle%2Fmain%2Fcomposer.json&query=%24.require%5B%22contao%2Fcore-bundle%22%5D&label=Contao%20Version)
@@ -18,9 +18,10 @@ It is available as a front end module and as a content element.
 
 ## Requirements
 
-- PHP 8.2 or higher
-- Contao 4.13 or 5.3+ with the calendar bundle
-- `contao/news-bundle` if you want to use the news link
+- PHP 8.3, 8.4 or 8.5
+- Contao 5.3 or higher (tested with 5.3 and 5.7)
+
+The Contao calendar and news bundles are installed as dependencies. For Contao 4.13 use version 1.x of this bundle.
 
 ## Installation
 
@@ -66,5 +67,6 @@ the news item (`0` if none).
 
 ```bash
 composer install
-vendor/bin/phpunit
+composer run tests
+composer run build-tools   # static checks, as in CI
 ```
