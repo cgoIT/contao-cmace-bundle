@@ -26,7 +26,8 @@
   },
   "require-dev": {
     "contao/manager-plugin": "^2.0",
-    "terminal42/contao-build-tools": "dev-main"
+    "terminal42/contao-build-tools": "dev-main",
+    "phpunit/phpunit": "^11.5"
   },
   "conflict": {
     "contao/manager-plugin": "<2.0 || >=3.0"
@@ -34,6 +35,11 @@
   "autoload": {
     "psr-4": {
       "Cgoit\\CmaceBundle\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Cgoit\\CmaceBundle\\Tests\\": "tests/"
     }
   },
   "config": {
