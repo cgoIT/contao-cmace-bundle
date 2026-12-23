@@ -144,21 +144,30 @@ final class ContaoResourcesTest extends TestCase
      */
     public static function templates(): iterable
     {
-        yield ['elements/ce_eventlist_fixedrange'];
-        yield ['modules/mod_eventlist_fixedrange'];
+        yield ['ce_eventlist_fixedrange'];
+        yield ['mod_eventlist_fixedrange'];
     }
 
     /**
-     * Plain Twig with stand-ins for the two Contao helpers the templates use.
+     * Plain Twig with the core's base block and stand-ins for the Contao helpers it uses.
      *
      * @param array<string, mixed> $data
      */
     private function render(string $template, array $data): string
     {
-        $twig = new Environment(new FilesystemLoader(self::ROOT.'/templates'));
+        $loader = new FilesystemLoader(self::ROOT.'/templates');
+
+        // Contao 5.7 keeps its Twig templates in a sub folder, Contao 6 does not.
+        $core = __DIR__.'/../vendor/contao/core-bundle/contao/templates';
+        $loader->addPath(is_dir("$core/twig") ? "$core/twig" : $core, 'Contao');
+
+        $twig = new Environment($loader);
         $twig->getRuntime(EscaperRuntime::class)->addSafeClass(HtmlAttributes::class, ['html']);
         $twig->addFunction(new TwigFunction('attrs', static fn ($attributes = null) => new HtmlAttributes($attributes), ['is_safe' => ['html']]));
-        $twig->addFilter(new TwigFilter('insert_tag_raw', static fn (string $value) => $value, ['is_safe' => ['html']]));
+
+        foreach (['insert_tag_raw', 'insert_tag_html'] as $filter) {
+            $twig->addFilter(new TwigFilter($filter, static fn (string|null $value) => (string) $value, ['is_safe' => ['html']]));
+        }
 
         return $twig->render("$template.html.twig", $data);
     }

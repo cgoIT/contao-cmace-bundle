@@ -51,8 +51,8 @@ events, event template) behave like those of the Contao event list.
 ## Templates
 
 The templates are Twig templates: `mod_eventlist_fixedrange.html.twig` (module) and
-`ce_eventlist_fixedrange.html.twig` (content element). Override them in your template folder. These variables are
-available:
+`ce_eventlist_fixedrange.html.twig` (content element). Both extend the `block_searchable` template of Contao. To
+change them, place a file with the same name directly in your `templates/` folder. These variables are available:
 
 | Variable | Content |
 |----------|---------|
