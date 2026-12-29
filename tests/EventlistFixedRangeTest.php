@@ -66,7 +66,7 @@ final class EventlistFixedRangeTest extends TestCase
     {
         $list = $this->createList($class);
         $list->headline = 'Weekly report';
-        $list->$textField = '<p>Intro</p>';
+        $list->{$textField} = '<p>Intro</p>';
         $list->cmaceEventsHeadline = serialize(['unit' => 'h4', 'value' => 'Last events']);
 
         $template = $this->compile($list);
