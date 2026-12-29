@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0](https://github.com/cgoIT/contao-cmace-bundle/compare/v2.0.0...v2.1.0) (2026-12-29)
+
+
+### Features
+
+* link events to their news item in the fixed period event lists ([a064b41](https://github.com/cgoIT/contao-cmace-bundle/commit/a064b414ed0c4c17a73b6dfbd854f9917b0bc59b))
+* link events to their news item in the fixed period event lists ([3fd52ef](https://github.com/cgoIT/contao-cmace-bundle/commit/3fd52ef076348cb7a1ab8a9973cc54efa6ff6b4e))
+
 ## [2.0.0](https://github.com/cgoIT/contao-cmace-bundle/compare/v1.4.0...v2.0.0) (2026-12-23)
 
 
