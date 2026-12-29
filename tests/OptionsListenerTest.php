@@ -24,7 +24,7 @@ final class OptionsListenerTest extends TestCase
 {
     public function testReaderModulesAreGroupedByTheme(): void
     {
-        $result = $this->createMock(Result::class);
+        $result = $this->createStub(Result::class);
         $result
             ->method('fetchAssociative')
             ->willReturnOnConsecutiveCalls(
@@ -67,13 +67,13 @@ final class OptionsListenerTest extends TestCase
      */
     private function calendarOptions(bool $isAdmin, array|null $calendars): array
     {
-        $user = $this->createMock(BackendUser::class);
+        $user = $this->createStub(BackendUser::class);
         $user
             ->method('__get')
             ->willReturnMap([['isAdmin', $isAdmin], ['calendars', $calendars]])
         ;
 
-        $security = $this->createMock(Security::class);
+        $security = $this->createStub(Security::class);
         $security
             ->method('getUser')
             ->willReturn($user)
@@ -83,7 +83,7 @@ final class OptionsListenerTest extends TestCase
             ->willReturnCallback(static fn (string $attribute, mixed $id): bool => 2 === $id)
         ;
 
-        $db = $this->createMock(Connection::class);
+        $db = $this->createStub(Connection::class);
         $db
             ->method('fetchAllKeyValue')
             ->willReturn([1 => 'Board', 2 => 'Club'])
