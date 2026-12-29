@@ -14,7 +14,8 @@ introductory text and a sub headline. Useful for example for a weekly report abo
 
 It is available as a front end module and as a content element.
 
-**News link for events**: calendar events get an additional field to select a related news item.
+**News link for events**: calendar events get an additional field to select a related news item, and the event lists of
+this bundle can link to it.
 
 ## Requirements
 
@@ -67,8 +68,24 @@ change them, place a file with the same name directly in your `templates/` folde
 The `.html5` templates were replaced by Twig templates. Your own `.html5` overrides still work with Contao 5.7, but
 Contao 6 no longer supports them, so port them to Twig.
 
-The linked news item is not rendered by the bundle. In an event template (`event_*`), `$this->news` holds the ID of
-the news item (`0` if none).
+## Linking events to news
+
+Select a news item in the "News" section of a calendar event. To show a link to it, choose the event template
+`event_list_news` in the module or content element. It is the Contao template `event_list` plus the link.
+
+Your own event template can use these variables:
+
+| Variable | Content |
+|----------|---------|
+| `newsUrl` | URL of the news item, empty if there is nothing to link to |
+| `news` | ID of the news item (`0` if none) |
+
+`newsUrl` is only set by the module and the content element of this bundle, not by other calendar modules. It is empty
+if the news item does not exist, is not published (including its start and stop date) or no URL can be built, for
+example because the news archive has no redirect page. It is also empty if the visitor may not access the news archive.
+
+**Protected news archives:** like the news modules of Contao, the event lists only link to a protected news item if the
+logged in member is in one of the groups of its archive. Everyone else gets no link.
 
 ## Development
 

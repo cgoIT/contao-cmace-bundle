@@ -15,3 +15,4 @@ $GLOBALS['TL_LANG']['CTE']['eventlist_fixed_range'][0] = 'Event list (fixed peri
 $GLOBALS['TL_LANG']['CTE']['eventlist_fixed_range'][1] = 'Displays the summary of several events in the frontend';
 $GLOBALS['TL_LANG']['FMD']['eventlist_fixed_range'][0] = 'Event list (fixed period)';
 $GLOBALS['TL_LANG']['FMD']['eventlist_fixed_range'][1] = 'Displays the summary of several events in the frontend';
+$GLOBALS['TL_LANG']['MSC']['cmaceNewsLink'] = 'Read the news article';
