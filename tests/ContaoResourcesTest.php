@@ -17,6 +17,7 @@ use Contao\System;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
+use Twig\Loader\ArrayLoader;
 use Twig\Loader\FilesystemLoader;
 use Twig\Runtime\EscaperRuntime;
 use Twig\TwigFilter;
@@ -137,6 +138,17 @@ final class ContaoResourcesTest extends TestCase
 
         // No sub headline without events
         $this->assertStringNotContainsString('<h4>', $this->render($template, ['eventCount' => 0] + $data));
+    }
+
+    public function testEventTemplateLinksToTheNews(): void
+    {
+        $template = file_get_contents(self::ROOT.'/templates/event_list_news.html.twig');
+
+        $twig = new Environment(new ArrayLoader(['news' => $template, '@Contao/event_list.html.twig' => '<div>event</div>']));
+        $twig->addFilter(new TwigFilter('trans', static fn (string $key) => $key));
+
+        $this->assertStringContainsString('<a href="/news/a?x=1&amp;y=2">MSC.cmaceNewsLink</a>', $twig->render('news', ['newsUrl' => '/news/a?x=1&y=2']));
+        $this->assertSame('<div>event</div>', trim($twig->render('news', ['newsUrl' => ''])));
     }
 
     /**

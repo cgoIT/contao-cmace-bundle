@@ -1,0 +1,5 @@
+{{ include('@Contao/event_list.html.twig') }}
+
+{% if newsUrl|default %}
+  <p class="news"><a href="{{ newsUrl }}">{{ 'MSC.cmaceNewsLink'|trans({}, 'contao_default') }}</a></p>
+{% endif %}

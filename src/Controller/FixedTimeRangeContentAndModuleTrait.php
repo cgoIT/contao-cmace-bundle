@@ -13,8 +13,13 @@ declare(strict_types=1);
 namespace Cgoit\CmaceBundle\Controller;
 
 use Cgoit\CmaceBundle\Controller\Module\ModuleEventlistFixedRange;
+use Contao\CoreBundle\Security\ContaoCorePermissions;
 use Contao\Date;
+use Contao\NewsArchiveModel;
+use Contao\NewsModel;
 use Contao\StringUtil;
+use Contao\System;
+use Symfony\Component\Routing\Exception\ExceptionInterface;
 
 trait FixedTimeRangeContentAndModuleTrait
 {
@@ -61,5 +66,73 @@ trait FixedTimeRangeContentAndModuleTrait
         }
 
         return [$intStart, $intEnd, $GLOBALS['TL_LANG']['MSC']['cal_empty']];
+    }
+
+    /**
+     * @param array<mixed> $arrCalendars
+     *
+     * @return array<mixed>
+     */
+    protected function getAllEvents($arrCalendars, $intStart, $intEnd, $blnFeatured = null)
+    {
+        return $this->addNewsUrls(parent::getAllEvents($arrCalendars, $intStart, $intEnd, $blnFeatured));
+    }
+
+    /**
+     * Sets "newsUrl" for events linked to a published news item.
+     *
+     * @param array<mixed> $days events grouped by day and start time
+     *
+     * @return array<mixed>
+     */
+    protected function addNewsUrls(array $days): array
+    {
+        $urls = [];
+
+        foreach ($days as &$times) {
+            foreach ($times as &$events) {
+                foreach ($events as &$event) {
+                    $id = (int) ($event['news'] ?? 0);
+                    $event['newsUrl'] = $id ? $urls[$id] ??= $this->generateNewsUrl($id) : '';
+                }
+            }
+        }
+
+        unset($times, $events, $event);
+
+        return $days;
+    }
+
+    protected function findPublishedNews(int $id): NewsModel|null
+    {
+        $news = NewsModel::findById($id);
+
+        return $news ? NewsModel::findPublishedByParentAndIdOrAlias($id, [$news->pid]) : null;
+    }
+
+    protected function findNewsArchive(int $id): NewsArchiveModel|null
+    {
+        return NewsArchiveModel::findById($id);
+    }
+
+    private function generateNewsUrl(int $id): string
+    {
+        if (!$news = $this->findPublishedNews($id)) {
+            return '';
+        }
+
+        $archive = $this->findNewsArchive((int) $news->pid);
+
+        // Same check as the news modules of the core
+        if (!$archive || ($archive->protected && !System::getContainer()->get('security.helper')->isGranted(ContaoCorePermissions::MEMBER_IN_GROUPS, $archive->groups))) {
+            return '';
+        }
+
+        try {
+            return System::getContainer()->get('contao.routing.content_url_generator')->generate($news);
+        } catch (ExceptionInterface) {
+            // For example, the news archive has no redirect page
+            return '';
+        }
     }
 }

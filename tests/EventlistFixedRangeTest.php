@@ -14,10 +14,13 @@ namespace Cgoit\CmaceBundle\Tests;
 
 use Cgoit\CmaceBundle\Controller\ContentElement\CEEventlistFixedRange;
 use Cgoit\CmaceBundle\Controller\Module\ModuleEventlistFixedRange;
+use Contao\CoreBundle\Security\ContaoCorePermissions;
+use Contao\NewsModel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 final class EventlistFixedRangeTest extends TestCase
 {
@@ -162,6 +165,39 @@ final class EventlistFixedRangeTest extends TestCase
         $this->assertSame('reader 5', $element->generate());
     }
 
+    #[DataProvider('variants')]
+    public function testAddsTheUrlOfAPublishedNewsItem(string $class, string $textField): void
+    {
+        $generator = new class {
+            public function generate(NewsModel $news): string
+            {
+                if (3 === $news->id) {
+                    throw new RouteNotFoundException();
+                }
+
+                return '/news/'.$news->id;
+            }
+        };
+
+        // Grants access to the groups of archive 5 only
+        $security = new class {
+            public function isGranted(string $attribute, mixed $subject): bool
+            {
+                return ContaoCorePermissions::MEMBER_IN_GROUPS === $attribute && 'group 5' === $subject;
+            }
+        };
+
+        $this->setContainer(['contao.routing.content_url_generator' => $generator, 'security.helper' => $security]);
+
+        $list = $this->createList($class);
+        $events = [['news' => 1], ['news' => 2], ['news' => 3], ['news' => 4], ['news' => 5], ['news' => 0], []];
+
+        $result = (new \ReflectionMethod($list, 'addNewsUrls'))->invoke($list, [20260301 => [100 => $events]]);
+
+        // 1 is public, 2 is not published, 3 has no target page, 4 is protected, 5 is protected but granted
+        $this->assertSame(['/news/1', '', '', '', '/news/5', '', ''], array_column($result[20260301][100], 'newsUrl'));
+    }
+
     private function frontendScope(): object
     {
         return new class {
@@ -179,6 +215,8 @@ final class EventlistFixedRangeTest extends TestCase
     {
         $double = match ($class) {
             ModuleEventlistFixedRange::class => new class extends ModuleEventlistFixedRange {
+                use NewsStubTrait;
+
                 /**
                  * @var array<mixed>
                  */
@@ -201,6 +239,8 @@ final class EventlistFixedRangeTest extends TestCase
                 }
             },
             default => new class extends CEEventlistFixedRange {
+                use NewsStubTrait;
+
                 /**
                  * @var array<mixed>
                  */
