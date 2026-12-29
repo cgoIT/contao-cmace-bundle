@@ -29,7 +29,7 @@
   "require-dev": {
     "contao/manager-plugin": "^2.0",
     "terminal42/contao-build-tools": "dev-main",
-    "phpunit/phpunit": "^13.5",
+    "phpunit/phpunit": "^12.5 || ^13.5",
     "symfony/http-foundation": "^7.4 || ^8.0",
     "twig/twig": "^3.21"
   },
